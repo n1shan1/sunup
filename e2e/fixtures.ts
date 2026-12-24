@@ -16,6 +16,13 @@ export async function formOf(page: Page): Promise<string> {
   return data.form_id;
 }
 
+/** Opens an address and waits for the finished page. While a page streams in, it holds a second, hidden copy of its content for a moment. */
+export async function open(page: Page, address: string) {
+  const answer = await page.goto(address);
+  await page.waitForFunction(() => { const titles = document.querySelectorAll("h1"); return titles.length === 1 && titles[0]!.checkVisibility(); });
+  return answer;
+}
+
 /** A page that fails on any browser error, and deletes its demo afterwards. "demo" starts one and opens the Today page. */
 export const test = base.extend<{ clean: Page; demo: Page }>({
   clean: async ({ page }, run) => {
@@ -28,7 +35,7 @@ export const test = base.extend<{ clean: Page; demo: Page }>({
     expect(problems).toEqual([]);
   },
   demo: async ({ clean: page }, run) => {
-    await page.goto("/");
+    await open(page, "/");
     await page.getByRole("button", { name: "Open the demo" }).click();
     await expect(page.getByRole("heading", { name: "Needs attention" })).toBeVisible();
     await run(page);

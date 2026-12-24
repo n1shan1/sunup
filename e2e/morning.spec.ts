@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { expect, open, test } from "./fixtures";
 
 test("the owner handles four leads, one after the other", async ({ demo: page }) => {
   await expect(page.getByRole("heading", { name: "4 leads without a reply" })).toBeVisible();
@@ -24,7 +24,7 @@ test("each item on the main screen opens its own record", async ({ demo: page })
   const items = await main.locator("section[aria-labelledby=needs] li a, section[aria-labelledby=day] li a").evaluateAll((all) => all.map((a) => [a.textContent!, a.getAttribute("href")!] as const));
   expect(items.length).toBe(15); // 4 leads, 3 quotes, 2 jobs, and 6 visits and jobs today.
   for (const [name, href] of items) {
-    await page.goto(href);
+    await open(page, href);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
   }
 });
@@ -57,7 +57,7 @@ test("a visit in the past is refused with a reason, and a later one is booked", 
 
 test("the first screen of a phone shows what needs attention", async ({ demo: page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto("/today");
+  await open(page, "/today");
   await expect(page.getByRole("heading", { name: "4 leads without a reply" })).toBeInViewport();
   await expect(page.getByRole("link", { name: "Hector Ruiz" })).toBeInViewport();
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Jobs" })).toBeInViewport();

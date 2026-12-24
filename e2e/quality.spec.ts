@@ -1,5 +1,6 @@
+import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "./fixtures";
+import { expect, open, test } from "./fixtures";
 
 for (const scheme of ["light", "dark"] as const) {
   test(`every screen is sound at three widths, ${scheme}`, async ({ demo: page }) => {
@@ -8,7 +9,7 @@ for (const scheme of ["light", "dark"] as const) {
     const link = async (name: string) => (await page.getByRole("link", { name }).first().getAttribute("href"))!;
     const paths = ["/", "/today", "/leads", "/jobs", "/settings", "/numbers/money", "/numbers/reply", await link("Dorothy Vance"), await link("Neil Stratton"), await link("Ruth Abernathy"), "/leads/nobody"];
     for (const path of paths) {
-      await page.goto(path);
+      await open(page, path);
       for (const width of [360, 768, 1440]) {
         await page.setViewportSize({ width, height: 800 });
         await expect(page.locator("h1:visible")).toHaveCount(1); // And no longer the loading state.
@@ -38,10 +39,27 @@ test("only the start page is open to strangers", async ({ clean: page, request }
     expect(new URL(answer.headers().location, "http://x").pathname).toBe("/");
   }
   // A link can't send people to another site.
-  await page.goto("/?next=//evil.example.com/today");
+  await open(page, "/?next=//evil.example.com/today");
   await page.getByRole("button", { name: "Open the demo" }).click();
   await expect(page).toHaveURL("/today");
   const { headers } = await (async () => { const r = await request.get("/"); return { headers: r.headers() }; })();
   expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
   expect((await request.get("/api/health")).status()).toBe(200);
+});
+
+test("a missing record says so, and the page is never without a title", async ({ demo: page }) => {
+  await page.addInitScript(() => {
+    const seen: string[] = ((window as unknown as { titles: string[] }).titles = []);
+    const look = () => { if (document.body && seen.at(-1) !== document.title) seen.push(document.title); requestAnimationFrame(look); };
+    look();
+  });
+  for (const path of ["/leads/nobody", `/leads/${randomUUID()}`, `/jobs/${"-".repeat(36)}`, `/jobs/${randomUUID()}`, "/numbers/none"]) {
+    await open(page, path);
+    await expect(page.getByRole("heading", { level: 1, name: "This page isn’t here" })).toBeVisible();
+    await expect(page).toHaveTitle("Not found | Sunup");
+    await expect(page.locator("[data-live=true]")).toBeAttached(); // The connection starts with a refresh.
+    await page.waitForLoadState("networkidle");
+    const titles = await page.evaluate(() => (window as unknown as { titles: string[] }).titles);
+    expect(titles.slice(titles.findIndex(Boolean)), path).toEqual(["Not found | Sunup"]);
+  }
 });

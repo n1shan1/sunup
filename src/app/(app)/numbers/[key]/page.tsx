@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { FilterBar } from "@/components/filter-bar";
 import { rangeName, readFilters, withFilters, type Params } from "@/lib/filters";
 import { clock, count, dayOf, duration, money, span } from "@/lib/format";
 import { show } from "@/lib/numbers";
 import { here, numbersFor, recordsFor, type Counted } from "@/lib/store";
 import { ENOUGH, NUMBERS, SOURCES, isKey, type NumberKey } from "@/lib/words";
+import NotFound from "../../not-found";
 
 type Props = { params: Promise<{ key: string }>; searchParams: Promise<Params> };
 const RECORDS: Record<NumberKey, [one: string, many: string]> = { leads: ["lead", "leads"], reply: ["lead", "leads"], visits: ["visit", "visits"], booking: ["lead", "leads"], jobs: ["won quote", "won quotes"], win: ["quote", "quotes"], money: ["payment or refund", "payments and refunds"] };
@@ -14,12 +14,12 @@ const LONG = 100;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { key } = await params;
-  return isKey(NUMBERS, key) ? { title: NUMBERS[key].name } : {};
+  return isKey(NUMBERS, key) ? { title: NUMBERS[key].name } : { title: "Not found" };
 }
 
 export default async function NumberPage({ params, searchParams }: Props) {
   const { key } = await params;
-  if (!isKey(NUMBERS, key)) notFound();
+  if (!isKey(NUMBERS, key)) return <NotFound />;
   const b = (await here())!, query = await searchParams, f = readFilters(query, b.today);
   const back = <p><Link href={withFilters("/today", f, b.today)} className="link inline-flex min-h-11 items-center">All numbers</Link></p>;
   if (key === "money" && b.role === "staff") return <>{back}<h1>{NUMBERS.money.name}</h1><p className="mt-3">Only the owner sees amounts.</p></>;

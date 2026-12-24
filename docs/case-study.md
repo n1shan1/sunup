@@ -45,7 +45,7 @@ The page said it was live, but new leads didn't appear. The connection reported 
 | Numbers match a count by hand | All seven, with refunds, cancelled jobs and clock changes | Database tests on a small set of records, Dec 24, 2026 |
 | A new lead appears | 0.2 to 0.5 s after it is sent | 9 requests with everything on one computer, Dec 24, 2026 |
 | Accessibility problems found | 0 on every screen, light and dark | axe-core at 360, 768 and 1440 px, Dec 24, 2026 |
-| All tests | 63 unit and database tests and 22 browser tests pass | Local run, Dec 24, 2026 |
+| All tests | 63 unit and database tests and 23 browser tests pass | Local run, Dec 24, 2026 |
 
 These are tests on one computer with invented data.
 

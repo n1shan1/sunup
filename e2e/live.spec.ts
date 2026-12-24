@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { HOUSE_FORM, admin, expect, formOf, send, test, website } from "./fixtures";
+import { admin, expect, formOf, HOUSE_FORM, open, send, test, website } from "./fixtures";
 
 test("a new lead appears without a reload", async ({ demo: page, request }) => {
   await expect(page.locator("[data-live=true]")).toBeAttached({ timeout: 15_000 });
@@ -31,34 +31,34 @@ test("staff see everything but money", async ({ demo: page }) => {
   const paths = ["/today", "/leads", "/jobs", "/jobs?show=past", "/numbers/money", "/numbers/win", "/settings"];
   for (const name of ["Neil Stratton", "Ruth Abernathy", "Curtis Boyle"]) paths.push((await page.getByRole("link", { name }).first().getAttribute("href"))!);
   for (const path of paths) {
-    const answer = await page.goto(path);
+    const answer = await open(page, path);
     // Also not in the data that comes along with the page.
     expect(await answer!.text(), path).not.toMatch(/\$\d{1,3}(,\d{3})+|_cents/);
     await expect(page.locator("main")).not.toContainText("$");
   }
-  await page.goto("/settings");
+  await open(page, "/settings");
   await expect(page.getByLabel("Name")).toBeDisabled();
   await page.getByRole("button", { name: "Owner" }).click();
-  await page.goto("/numbers/money");
+  await open(page, "/numbers/money");
   await expect(page.locator("main")).toContainText("$");
 });
 
 test("a request from the public website opens in its sender's own demo", async ({ clean: page, request }) => {
   const sent = website();
   expect((await send(request, sent)).status()).toBe(200);
-  await page.goto(`/?request=${sent.submission}`);
+  await open(page, `/?request=${sent.submission}`);
   await page.getByRole("button", { name: "Open the demo with my request" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Wanda Test" })).toBeVisible();
   await expect(page.getByText("Three slates in the yard.")).toBeVisible();
 });
 
 test("the settings are saved, and lead to the website's form", async ({ demo: page }) => {
-  await page.goto("/settings");
+  await open(page, "/settings");
   await expect(page.getByRole("link", { name: "Open the website form in a new tab" })).toHaveAttribute("href", `https://roof.example.com/inspection?office=${await formOf(page)}`);
   await page.getByLabel(/^Reply to a new lead within/).fill("240");
   await page.getByRole("button", { name: "Save settings" }).click();
   await expect(page.getByText("Settings saved.")).toBeVisible();
-  await page.goto("/today");
+  await open(page, "/today");
   await expect(page.getByRole("heading", { name: "3 leads without a reply" })).toBeVisible(); // Dorothy Vance is back inside the target.
 });
 

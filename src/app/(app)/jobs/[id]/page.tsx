@@ -9,11 +9,14 @@ import { clock, dayIn, longDay } from "@/lib/format";
 import { formatPhone } from "@/lib/phone";
 import { here, jobById } from "@/lib/store";
 import { JOB_STATUSES, type JobStatus } from "@/lib/words";
+import NotFound from "../../not-found";
 
 type Props = { params: Promise<{ id: string }> };
 const load = async (params: Props["params"]) => { const b = (await here())!; return { b, job: await jobById((await params).id, b.role === "owner") }; };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return (await here()) ? { title: `Job: ${(await load(params)).job.quote.lead.customer.name}` } : {};
+  if (!(await here())) return {};
+  const { job } = await load(params);
+  return { title: job ? `Job: ${job.quote.lead.customer.name}` : "Not found" };
 }
 
 const STEPS = ["scheduled", "on_the_way", "in_progress", "completed"] as const satisfies readonly JobStatus[];
@@ -21,6 +24,7 @@ const NEXT: Partial<Record<JobStatus, [status: JobStatus, label: string]>> = { s
 
 export default async function JobPage({ params }: Props) {
   const { b, job } = await load(params);
+  if (!job) return <NotFound />;
   const { lead } = job.quote, c = lead.customer, open = !["completed", "cancelled"].includes(job.status);
   const day = dayIn(b.time_zone, job.scheduled_at), at = STEPS.indexOf(job.status as (typeof STEPS)[number]), next = NEXT[job.status];
   const note = lead.message.find((m) => m.direction === "inbound" && m.body)?.body;

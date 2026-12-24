@@ -9,17 +9,19 @@ import { addDays, clock, count, dayIn, dayOf, duration, near, weekday } from "@/
 import { formatPhone } from "@/lib/phone";
 import { attention, here, leadById, type Here } from "@/lib/store";
 import { JOB_STATUSES, LEAD_STATUSES, SOURCES, VISIT_STATUSES, word } from "@/lib/words";
+import NotFound from "../../not-found";
 
 type Props = { params: Promise<{ id: string }> };
-type LeadRecord = Awaited<ReturnType<typeof leadById>>;
+type LeadRecord = NonNullable<Awaited<ReturnType<typeof leadById>>>;
 const load = async (params: Props["params"]) => { const b = (await here())!; return { b, lead: await leadById((await params).id, b.role === "owner") }; };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return (await here()) ? { title: (await load(params)).lead.customer.name } : {};
+  return (await here()) ? { title: (await load(params)).lead?.customer.name ?? "Not found" } : {};
 }
 
 export default async function LeadPage({ params }: Props) {
   const { b, lead } = await load(params);
+  if (!lead) return <NotFound />;
   const waiting = (await attention()).filter((n) => n.kind === "lead" && n.record_id !== lead.id);
   const c = lead.customer, open = !["won", "lost"].includes(lead.status);
   const answered = lead.message.some((m) => m.direction === "outbound" && m.delivery_status === "delivered");

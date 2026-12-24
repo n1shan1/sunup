@@ -20,6 +20,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Sends each title together with its page, for every browser. Sent separately, it can vanish for a moment when live updates refresh the page.
+  htmlLimitedBots: /.*/,
   headers: async () => [
     {
       source: "/:path*",

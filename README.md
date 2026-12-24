@@ -92,7 +92,7 @@ A new lead appeared on an open page 0.2 to 0.5 seconds after it was sent, with e
 It needs a Supabase project and a host that runs Next.js, such as Vercel.
 
 1. Create the Supabase project, turn on **anonymous sign-ins**, and apply the migrations with `npx supabase link` and `npx supabase db push`.
-2. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` on the host.
+2. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` on the host **before the first build**. The page’s security rules are written during the build, and they name the database’s address. Without it, live updates are blocked.
 3. For the website, set `WEBSITE_URL` and `WEBSITE_KEY` here, and `LEADS_KEY` there with the same value.
 4. Check `/api/health`. It should return `{"ok":true}`.
 

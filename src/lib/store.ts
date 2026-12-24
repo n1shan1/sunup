@@ -1,5 +1,4 @@
 import "server-only";
-import { notFound } from "next/navigation";
 import { cache } from "react";
 import { before, type Filters } from "./filters";
 import { addDays, dayIn, daysBetween } from "./format";
@@ -69,9 +68,10 @@ export async function leadsFor(f: Filters, status: LeadStatus | "waiting" | unde
   return { leads: data ?? [], count: count ?? 0 };
 }
 
-const UUID = /^[0-9a-f-]{36}$/i;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+/** Nothing, if the record is missing or belongs to someone else. */
 export async function leadById(id: string, owner: boolean) {
-  if (!UUID.test(id)) notFound();
+  if (!UUID.test(id)) return;
   const db = await session();
   const { data: lead } = await db.from("lead").select(`id, source, service, urgency, status, created_at,
     customer(name, phone, email, address, contact_consent),
@@ -79,7 +79,7 @@ export async function leadById(id: string, owner: boolean) {
     appointment(id, starts_at, status, created_at),
     quote(id, status, valid_until, created_at, decided_at, job(id, status, scheduled_at, technician(name)))`)
     .eq("id", id).order("sent_at", { referencedTable: "message" }).order("created_at", { referencedTable: "appointment", ascending: false }).order("created_at", { referencedTable: "quote", ascending: false }).maybeSingle().throwOnError();
-  if (!lead) notFound();
+  if (!lead) return;
   const quoteIds = lead.quote.map((q) => q.id);
   const [{ data: activity }, money] = await Promise.all([
     db.from("activity").select("id, action, actor, detail, created_at").eq("lead_id", id).order("id", { ascending: false }).limit(30).throwOnError(),
@@ -100,10 +100,10 @@ export async function moneyFor(quoteIds: string[]) {
 }
 
 export async function jobById(id: string, owner: boolean) {
-  if (!UUID.test(id)) notFound();
+  if (!UUID.test(id)) return;
   const db = await session();
   const { data: job } = await db.from("job").select("id, status, scheduled_at, technician_id, quote(id, lead_id, lead(service, customer(name, phone, address), message(body, direction, sent_at)))").eq("id", id).order("sent_at", { referencedTable: "quote.lead.message" }).maybeSingle().throwOnError();
-  if (!job) notFound();
+  if (!job) return;
   const [{ data: technicians }, { data: activity }, money] = await Promise.all([
     db.from("technician").select("id, name").order("name").throwOnError(),
     db.from("activity").select("id, action, actor, detail, created_at").eq("record_id", id).order("id", { ascending: false }).throwOnError(),
