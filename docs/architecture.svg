@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#1b2030">
+  <title>How a request reaches the dashboard, and who sees what</title>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#3353a4"/></marker></defs>
+  <rect width="960" height="420" fill="#f3f4f9"/>
+  <g fill="#fff" stroke="#c9cede"><rect x="30" y="40" width="220" height="92" rx="8"/><rect x="30" y="164" width="220" height="92" rx="8"/><rect x="340" y="40" width="250" height="216" rx="8"/><rect x="680" y="40" width="250" height="92" rx="8"/><rect x="680" y="164" width="250" height="92" rx="8"/><rect x="340" y="306" width="590" height="82" rx="8"/></g>
+  <g font-weight="700" font-size="17"><text x="48" y="70">Roofing website</text><text x="48" y="194">AI receptionist</text><text x="358" y="70">Database</text><text x="698" y="70">Owner</text><text x="698" y="194">Staff</text><text x="358" y="336">Every number</text></g>
+  <g><text x="48" y="94">Sends each request with</text><text x="48" y="114">its own number</text><text x="48" y="218">Can send with a key.</text><text x="48" y="238">Not connected yet</text>
+    <text x="358" y="98">Saves a request once,</text><text x="358" y="118">even if it is sent twice</text><text x="358" y="152">Checks each step of a lead,</text><text x="358" y="172">a quote and a job</text><text x="358" y="206">Gives each person only</text><text x="358" y="226">what their role may see</text>
+    <text x="698" y="94">Sees everything. New leads</text><text x="698" y="114">appear without a reload</text><text x="698" y="218">See leads, visits and jobs,</text><text x="698" y="238">but no money</text>
+    <text x="358" y="360">One function counts it, for the chosen days and source.</text><text x="358" y="380">The list behind it uses the same records.</text></g>
+  <g stroke="#3353a4" stroke-width="2.5" fill="none" marker-end="url(#a)"><path d="M250 86h86"/><path d="M250 210h86" stroke-dasharray="6 6"/><path d="M590 86h86"/><path d="M590 210h86"/><path d="M465 256v46"/></g>
+</svg>

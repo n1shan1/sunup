@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/*
+  Dawn. The page is the pale gray-blue before sunrise, with one blue for everything that can be used.
+  Red means overdue, and nothing else. At seven in winter it is still dark, so the dark theme matters as much.
+*/
+:root {
+  color-scheme: light dark;
+  --page: #f3f5f9; --surface: #fff; --ink: #1a2030; --muted: #545e74; --line: #d9dee8; --track: #e6eaf2;
+  --accent: #3353a4; --accent-ink: #fff; --accent-half: #a3b3da; --accent-soft: #e5ebf8; --late: #b3261e; --late-soft: #fdeceb;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #10141d; --surface: #1a202c; --ink: #e8ebf2; --muted: #a6b0c4; --line: #2d3547; --track: #283042;
+    --accent: #9db4f5; --accent-ink: #10141d; --accent-half: #55689d; --accent-soft: #232e4b; --late: #ff9d92; --late-soft: #3b2123;
+  }
+}
+@theme inline {
+  --color-page: var(--page); --color-surface: var(--surface); --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line); --color-track: var(--track);
+  --color-accent: var(--accent); --color-accent-ink: var(--accent-ink); --color-accent-half: var(--accent-half); --color-accent-soft: var(--accent-soft); --color-late: var(--late); --color-late-soft: var(--late-soft);
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@layer base {
+  html { background: var(--page); color: var(--ink); -webkit-font-smoothing: antialiased; scroll-padding: 5rem 0; }
+  body { min-height: 100svh; font: 400 1rem/1.5 var(--font-atkinson), system-ui, sans-serif; }
+  h1, h2, h3 { text-wrap: balance; }
+  h1 { font-size: 1.75rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
+  h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 700; letter-spacing: -0.005em; }
+  p { text-wrap: pretty; }
+  table, time, .num { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  main:focus, [role="status"]:focus { outline: none; }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
+}
+
+@layer components {
+  .button, .button-quiet { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; border-radius: 0.5rem; border: 1px solid var(--accent); padding: 0.5rem 1rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background-color 150ms ease, transform 120ms var(--ease-out); }
+  .button { background: var(--accent); color: var(--accent-ink); }
+  .button-quiet { border-color: var(--line); background: var(--surface); color: var(--accent); }
+  .button:active, .button-quiet:active { transform: scale(0.98); }
+  :is(.button, .button-quiet)[aria-disabled="true"], :is(.button, .button-quiet):disabled { opacity: 0.6; cursor: default; }
+  @media (hover: hover) { .button:hover { background: color-mix(in oklab, var(--accent), var(--ink) 18%); } .button-quiet:hover { background: var(--accent-soft); } }
+
+  .panel { border-radius: 0.75rem; border: 1px solid var(--line); background: var(--surface); }
+  .link { color: var(--accent); text-decoration: underline; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+  @media (hover: hover) { .link:hover { text-decoration-thickness: 2px; } }
+
+  .field { display: grid; gap: 0.25rem; font-size: 0.9375rem; color: var(--muted); }
+  .field :is(input, select, textarea) { width: 100%; min-height: 2.75rem; border: 1px solid color-mix(in oklab, var(--muted), var(--surface) 35%); border-radius: 0.5rem; background: var(--surface); padding: 0.5rem 0.75rem; font-size: 1rem; color: var(--ink); }
+  .field textarea { min-height: 7rem; resize: vertical; line-height: 1.5; }
+  .field :is(input, select, textarea):disabled { opacity: 1; background: transparent; border-style: dashed; }
+
+  .plain :is(th, td) { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; vertical-align: top; }
+  .plain :is(th, td).text-right { text-align: right; }
+  .plain :is(th, td):last-child { padding-right: 0; }
+  .plain thead th { color: var(--muted); font-size: 0.875rem; }
+
+  /* The whole row opens the record. The link itself is only the name, so a screen reader says the name. */
+  .row { position: relative; }
+  .row > a::after, .row a.whole::after { content: ""; position: absolute; inset: 0; }
+  .row a.whole:focus-visible { outline: none; }
+  .row:has(a.whole:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 0.5rem; }
+  .row { transition: background-color 120ms ease; }
+  @media (hover: hover) { .row:hover { background: color-mix(in oklab, var(--accent-soft), transparent 40%); } }
+
+  .tip::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 0.25rem); left: 50%; z-index: 1; translate: -50% 0; border-radius: 0.375rem; background: var(--ink); padding: 0.25rem 0.5rem; color: var(--page); font-size: 0.875rem; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 120ms ease; }
+  .tip:hover::after { opacity: 1; }
+  .tip:nth-child(-n + 2)::after { left: 0; translate: 0 0; }
+  .tip:nth-last-child(-n + 2):not(:first-child)::after { left: auto; right: 0; translate: 0 0; }
+
+  /* While a filter loads, the old numbers stay and step back. */
+  .filters[data-pending] ~ *, body:has(.filters[data-pending]) .results { opacity: 0.55; }
+  .results { transition: opacity 180ms ease; }
+}
+
+/* A new lead arrives from below, once. */
+.news { transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out); }
+@starting-style { .news { opacity: 0; transform: translateY(0.75rem); } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-property: opacity, background-color, color !important; animation: none !important; } @starting-style { .news { transform: none; } } }
